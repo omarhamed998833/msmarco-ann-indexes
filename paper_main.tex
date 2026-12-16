@@ -1,0 +1,50 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times,latexsym,booktabs,graphicx}
+\title{Recall--Latency Trade-offs of HNSW, IVF and Flat Search for Dense Passage Retrieval on MS MARCO}
+\author{Mustafa Mohammed Abdelaziz Twala \and Omar Mohamed Abdelwahed Hamed \and Menna Mostafa Ali Abdelhamid Khalil \and Nada Mahmoud Abdelhamid Hamed \and Salma Maged Emam Galal Abdelmageed \and Salma Salah Fouad Abdelkader Elkholy}
+\begin{document}
+\maketitle
+\begin{abstract}
+[TODO 150--200 words: problem, what we did, main result as a number (e.g., ``HNSW reaches X\% of flat MRR@10 at Y$\times$ lower latency'').]
+\end{abstract}
+
+\section{Introduction}
+[TODO why ANN matters for dense retrieval.] \textbf{Research question:} On MS MARCO passage retrieval, how do
+HNSW, IVF and exact search trade off recall, effectiveness, latency, index size and build time?
+Contributions:
+\begin{itemize}
+\item [TODO] A unified comparison under one encoder and one hardware setup.
+\item [TODO] Does ANN recall loss translate into MRR@10/nDCG@10 loss, with significance tests?
+\item [TODO] Released code reproducing every table.
+\end{itemize}
+
+\section{Related Work}
+[TODO $\geq$8 papers grouped by idea: graph indexes (HNSW), quantisation/inverted files (PQ, IVF, FAISS),
+benchmarks (ANN-Benchmarks), dense retrieval (DPR, TAS-B), toolkits (Pyserini). Explain how we differ.]
+
+\section{Method}
+[TODO enough detail to reimplement: encoder, indexes and parameters, how operating points are matched on the tune split.]
+
+\section{Experimental Setup}
+[TODO data and splits (tune/test/DL19/DL20), baselines (BM25 tuned k1,b; flat dense), metrics (ir\_measures),
+hyperparameter grids, hardware, seeds.]
+
+\section{Results}
+[TODO main table with significance markers (best per column in bold), recall--latency curves, ablations
+(M, efSearch, nlist, nprobe).]
+
+\section{Analysis}
+[TODO error analysis by query type and length, $\geq$3 concrete examples from results/error\_examples.md.]
+
+\section{Conclusion and Limitations}
+[TODO one-sentence answer to the research question; honest limitations (single encoder, CPU only, subset size, single run timing noise).]
+
+\section*{Author Contributions}
+[TODO who did what.]
+
+\section*{AI Usage}
+[TODO tools used and for what (e.g., code scaffolding and debugging, English editing). No results or references were invented.]
+
+\bibliography{refs}
+\end{document}

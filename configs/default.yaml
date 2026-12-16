@@ -1,0 +1,30 @@
+seed: 13
+workdir: work
+splits: [tune, test, dl19, dl20]
+eval_splits: [test, dl19, dl20]
+dataset:
+  n_tune_queries: 1000
+  max_docs: 1000000
+encoder:
+  name: sentence-transformers/msmarco-distilbert-base-tas-b
+  normalize: false
+  max_seq_length: 256
+  batch_size: 128
+  device: null
+bm25:
+  k1_grid: [0.6, 0.9, 1.2, 1.5, 2.0]
+  b_grid: [0.4, 0.6, 0.75, 0.9]
+  tune_measure: "RR(rel=1)@10"
+index:
+  k: 100
+  latency_queries: 1000
+  batch_threads: 2
+  hnsw: {M: [16, 32], efConstruction: [200], efSearch: [16, 32, 64, 128, 256, 512]}
+  ivf: {nlist: [1024, 4096], nprobe: [1, 2, 4, 8, 16, 32, 64, 128, 256]}
+operating_targets: [0.90, 0.95, 0.99]
+n_permutations: 10000
+measures:
+  tune: ["RR(rel=1)@10", "nDCG@10", "R(rel=1)@100"]
+  test: ["RR(rel=1)@10", "nDCG@10", "R(rel=1)@100"]
+  dl19: ["nDCG@10", "RR(rel=2)@10", "R(rel=2)@100"]
+  dl20: ["nDCG@10", "RR(rel=2)@10", "R(rel=2)@100"]
