@@ -1,0 +1,168 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{courier}
+\usepackage[left=17mm,right=17mm,top=14.0mm,bottom=12mm,footskip=28pt]{geometry}
+\usepackage{tabularx}
+\pdfinfo{
+  /Title (Recall-Latency Trade-offs of HNSW, IVF and Flat Search for Dense Passage Retrieval on MS MARCO)
+  /Author (Omar Mohamed Abdelwahed Hamed; Mustafa Mohammed Abdelaziz Twala; Menna Mostafa Ali Abdelhamid Khalil; Nada Mahmoud Abdelhamid Hamed; Salma Maged Emam Galal Abdelmageed; Salma Salah Fouad Abdelkader Elkholy)
+  /Subject (Information Retrieval course project proposal, Topic 12: approximate nearest-neighbour indexes)
+  /Keywords (MS MARCO, HNSW, IVF, FAISS, dense retrieval, approximate nearest neighbour)
+}
+
+% ---- measured type sizes (11pt ladder scaled to the original) -------------
+\newcommand{\bodyfont}{\fontsize{10.909}{11.8}\selectfont}
+\newcommand{\headfont}{\fontsize{11.955}{12}\selectfont}
+\newcommand{\subfont}{\fontsize{11.955}{12}\selectfont}
+\newcommand{\smallfont}{\fontsize{9.963}{10.4}\selectfont}
+\newcommand{\tinyfont}{\fontsize{8.967}{9.54}\selectfont}
+\newcommand{\titlefont}{\fontsize{17.216}{21}\selectfont}
+
+% ---- vertical gaps -------------------------------------------------------
+\newcommand{\gTitle}{0.1pt}
+\newcommand{\gSub}{5.2pt}
+\newcommand{\gMeta}{5.36pt}
+\newcommand{\gTeam}{3.88pt}
+\gdef\gRuleA{-4.93pt}
+\gdef\gRuleB{-2.95pt}
+\newcommand{\gSectA}{2.3pt}
+\newcommand{\gSectB}{0.1pt}
+\newcommand{\gTabA}{12.97pt}       % before the work-split table
+\newcommand{\gTabB}{12.01pt}       % after the work-split table
+\newcommand{\gRefsA}{0pt}      % References heading -> first entry
+
+% ---- section heading ----------------------------------------------------
+\newcommand{\sect}[1]{\par\vspace{\gSectA}{\headfont\bfseries #1\par}\vspace{\gSectB}}
+
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\tolerance=1200
+\setlength{\parskip}{3.07pt}
+\pagestyle{plain}
+
+\begin{document}
+\bodyfont
+
+% ============================ header =====================================
+{\parskip=0pt
+\noindent{\titlefont\bfseries Recall--Latency Trade-offs of HNSW, IVF and Flat Search\par}
+\vspace{\gTitle}
+\noindent{\titlefont\bfseries for Dense Passage Retrieval on MS MARCO\par}
+\vspace{\gSub}
+\noindent{\subfont What does approximate search cost in effectiveness, latency and index size at matched recall?\par}
+\vspace{\gMeta}
+\noindent{\smallfont Information Retrieval \textperiodcentered{} Course Project Proposal \textperiodcentered{} Topic \#12: Approximate nearest-neighbour indexes \textperiodcentered{} 16 December 2026\par}
+\vspace{\gTeam}
+\noindent{\smallfont\raggedright\textbf{Team:} Omar Mohamed Abdelwahed Hamed, Mustafa Mohammed Abdelaziz Twala,\\
+Menna Mostafa Ali Abdelhamid Khalil, Nada Mahmoud Abdelhamid Hamed,\\
+Salma Maged Emam Galal Abdelmageed, Salma Salah Fouad Abdelkader Elkholy\par}
+\vspace{\gRuleA}
+\noindent\rule{\textwidth}{0.4pt}\par
+\vspace{\gRuleB}
+}
+
+% ============================ 1 ==========================================
+\sect{1. Research question}
+
+Dense retrieval compares each query embedding with every passage embedding, so exact search reads the whole collection per query: one million rows in our default run, eight million in the full collection. Approximate indexes avoid that scan by restricting where the search looks: HNSW walks a proximity graph, IVF probes the nearest cells of a coarse quantiser. Both buy latency with recall, and both expose knobs that slide a system along a curve, so comparing at matched parameters tells us nothing. The project asks:
+
+{\itshape On MS MARCO passage retrieval, how do HNSW, IVF and exact (flat) search trade off recall, effectiveness (MRR@10, nDCG@10), latency, index size and build time?\par}
+
+Each configuration becomes an operating point: for a target ANN recall@10 of 0.90, 0.95 or 0.99 against the exact flat ranking on tune, we keep the configuration of that family with the lowest mean latency that reaches it. The six points are evaluated on test, DL19 and DL20 and tested against flat query by query, which also answers whether recall lost to the index becomes a measurable effectiveness loss.
+
+% ============================ 2 ==========================================
+\sect{2. Hypotheses}
+
+\textbf{H1 (a 0.95 recall target is close to free in effectiveness).} At the point matched at ANN recall@10 $=$ 0.95, HNSW and IVF keep flat's MRR@10 and nDCG@10 on test, DL19 and DL20 within about one point, and most per-query differences are not significant. A corollary we test rather than assume: whether the dense systems there still beat tuned BM25 on DL19 and DL20.
+
+\textbf{H2 (at equal recall the families trade latency against footprint).} HNSW answers queries faster than IVF at every recall target on CPU: a graph search touches a few hundred vectors, IVF at a large nprobe touches many full vectors. IVF builds faster and stores the smaller index, since it keeps vectors plus coarse centroids while HNSW also keeps a link structure per vector.
+
+\textbf{H3 (the loss lands in early precision, and on short queries).} For the same index, Recall@100 falls less than MRR@10 and nDCG@10, because a perturbed neighbour order usually still leaves a relevant passage in the top 100. The largest per-query losses fall on short queries, where the embedding carries little context.
+
+% ============================ 3 ==========================================
+\sect{3. Dataset and splits}
+
+We use the MS MARCO passage collection (8.8M passages) through \texttt{ir\_datasets}. The default run indexes a 1,000,000-passage subset (\texttt{dataset.max\_docs}): every passage judged in any of the four splits is kept and the rest of the budget is filled from a seeded sample, so no judged passage is dropped and BM25 and the dense systems index the same passages; \texttt{max\_docs} set to null reproduces the full collection.
+
+The 6,980 judged dev/small queries are shuffled with seed 13 into a tune split of 1,000 and a test split of 5,980; DL19 (43 queries) and DL20 (54 queries) are further test sets. Tune is the only place any parameter is chosen: the BM25 grid and the ANN operating points are fixed there before anything is evaluated on test, DL19 or DL20. Dev carries binary judgements (rel=1), DL19 and DL20 rel=2.
+
+% ============================ 4 ==========================================
+\sect{4. Systems compared}
+
+\textbf{B0: tuned BM25.} BM25 over the same subset through Pyserini, on a Lucene index built from it. $k_1 \in \{0.6, 0.9, 1.2, 1.5, 2.0\}$ and $b \in \{0.4, 0.6, 0.75, 0.9\}$ are searched exhaustively on tune (20 configurations, depth 100), scored by RR(rel=1)@10, and the winner frozen before any test run.
+
+\textbf{B1: flat exact search.} Passages and queries encoded with TAS-B (\texttt{msmarco-distilbert-base-tas-b}), sequence length 256, batch 128, embeddings unnormalised, inner product in \texttt{faiss.IndexFlatIP}: the dense baseline and the reference ranking for ANN recall.
+
+\textbf{B2: HNSW.} \texttt{faiss.IndexHNSWFlat} with $M \in \{16, 32\}$ and efConstruction $= 200$, searched at efSearch $\in \{16, 32, 64, 128, 256, 512\}$.
+
+\textbf{B3: IVF.} \texttt{faiss.IndexIVFFlat} with nlist $\in \{1024, 4096\}$, coarse quantiser trained on a seeded sample of $\min(N, \max(50 \cdot \mathrm{nlist}, 100{,}000))$ vectors, searched at nprobe $\in \{1, 2, 4, 8, 16, 32, 64, 128, 256\}$.
+
+Both families keep full float32 vectors with no product quantisation, so the difference between them is the index structure and the memory gap is exactly the graph or centroid overhead.
+
+Five index builds (one flat, two HNSW, two IVF) give 31 search configurations, which reduce to the six operating points matched on tune.
+
+% ============================ 5 ==========================================
+\sect{5. Metrics}
+
+\textbf{Effectiveness} is computed with \texttt{ir\_measures} against each split's judgements, never by hand: RR@10, nDCG@10 and Recall@100, stored per query so the tests can pair queries.
+
+\textbf{Efficiency} is measured per configuration on the tune queries: index size in megabytes by writing the FAISS index to disk and reading the file size; build time in seconds; mean and 95th-percentile latency in milliseconds with FAISS on one thread after 20 warm-up queries over up to 1,000 queries; and batch throughput on two threads. \textbf{ANN recall} is the mean overlap of a configuration's top 10 (and top 100) with flat's, per split. Latency is single-machine, so the report publishes CPU, threads and RAM and reads latency as relative.
+
+% ============================ 6 ==========================================
+\sect{6. Significance testing}
+
+Every comparison is paired at query level against flat on the same split. For each measure we run a paired $t$-test on the per-query differences and, because retrieval metrics are bounded and often far from normal, a sign-flip randomisation test with 10,000 permutations. $p$-values are raw, and the pipeline records the number of comparisons they belong to (systems $\times$ splits $\times$ measures), so a correction can be applied when the table is read.
+
+% ============================ 7 ==========================================
+\sect{7. Related work}
+
+\textbf{Data and evaluation.} MS MARCO [1] introduced the passage collection and shallow judgements we index and evaluate on; the TREC Deep Learning track [2, 3] added the deep graded judgements of DL19 and DL20, which is why the same systems are measured twice. \texttt{ir\_measures} [9] gives the metrics used throughout.
+
+\textbf{Dense retrieval.} TAS-B [4] is the encoder we use; its published MS MARCO baselines let us check our numbers against reported ones first. Pyserini [5] supplies the Lucene BM25 implementation and the prebuilt MS MARCO indexes.
+
+\textbf{Approximate search.} HNSW [6] is the graph index we study; product quantisation [7] explains the inverted-file family and why we leave quantisation out, to isolate the index structure; FAISS [8] provides every index used, flat included, under one interface.
+
+\textbf{Gap.} ANN benchmarks report recall against throughput on generic vectors; dense-retrieval papers report effectiveness at one index configuration. We report both on one collection, with operating points matched on tune, effectiveness on three held-out sets, significance tests against exact search, and an error analysis by query type and length of the queries the approximation breaks.
+
+% ============================ 8 ==========================================
+\sect{8. Work split}
+
+\vspace{\gTabA}
+{\tinyfont
+\setlength{\tabcolsep}{6.81pt}%
+\renewcommand{\arraystretch}{1.0}%
+\noindent\begin{tabularx}{\textwidth}{p{165.6pt}>{\raggedright\arraybackslash}X}
+\hline
+Member & Responsibility \\
+\hline
+Omar Mohamed Abdelwahed Hamed & Data and splits: load dev/small and DL19/DL20, cut the seeded tune/test split, build the 1M-passage subset retaining every judged passage (\texttt{prepare\_data.py}). \\
+Mustafa Mohammed Abdelaziz Twala & ANN indexes: build the flat, HNSW and IVF indexes, sweep the search parameters, record ANN recall, index size, build time, latency and QPS (\texttt{run\_ann.py}). \\
+Menna Mostafa Ali Abdelhamid Khalil & Encoding: encode the subset and every query with TAS-B on a GPU, with length-sorted batching, and store the float32 arrays (\texttt{encode.py}). \\
+Nada Mahmoud Abdelhamid Hamed & BM25 baseline: build the Lucene index over the subset, run the 20-point $k_1 \times b$ grid on tune, freeze the winner, produce the runs for every split (\texttt{bm25.py}). \\
+Salma Maged Emam Galal Abdelmageed & Evaluation and significance: metrics for every run, tune-matched operating points, the main table, paired tests against flat (\texttt{evaluate.py}, \texttt{significance.py}). \\
+Salma Salah Fouad Abdelkader Elkholy & Error analysis and writing: query-type and query-length breakdowns, the largest losses with their passages, then the paper, slides and repository (\texttt{error\_analysis.py}). \\
+\hline
+\end{tabularx}\par}
+\vspace{\gTabB}
+
+\textbf{Administrative note.} Topic \#12 was chosen on 16 December 2026 and submitted on 17 December 2026. The seven steps run in order by one script (\texttt{run\_all.sh}) with the seed fixed at 13, so every table comes from the released code.
+
+% ============================ references =================================
+\sect{References}
+\vspace{\gRefsA}
+
+{\tinyfont\raggedright\setlength{\parskip}{4pt}%
+\hangindent=14.34pt\hangafter=1 [1] T. Nguyen, M. Rosenberg, X. Song, J. Gao, S. Tiwary, R. Majumder, L. Deng. MS MARCO: A Human Generated MAchine Reading COmprehension Dataset. \textit{arXiv:1611.09268}, 2016.\par
+\hangindent=14.34pt\hangafter=1 [2] N. Craswell, B. Mitra, E. Yilmaz, D. Campos, E. M. Voorhees. Overview of the TREC 2019 Deep Learning Track. \textit{TREC 2019}, NIST, 2020. \textit{arXiv:2003.07820}.\par
+\hangindent=14.34pt\hangafter=1 [3] N. Craswell, B. Mitra, E. Yilmaz, D. Campos. Overview of the TREC 2020 Deep Learning Track. \textit{TREC 2020}, NIST, 2021. \textit{arXiv:2102.07662}.\par
+\hangindent=14.34pt\hangafter=1 [4] S. Hofstätter, S.-C. Lin, J.-H. Yang, J. Lin, A. Hanbury. Efficiently Teaching an Effective Dense Retriever with Balanced Topic Aware Sampling. \textit{SIGIR '21}, 2021. doi:10.1145/3404835.3462891. \textit{arXiv:2104.06967}.\par
+\hangindent=14.34pt\hangafter=1 [5] J. Lin, X. Ma, S.-C. Lin, J.-H. Yang, R. Pradeep, R. Nogueira. Pyserini: A Python Toolkit for Reproducible Information Retrieval Research with Sparse and Dense Representations. \textit{SIGIR '21}, 2021. doi:10.1145/3404835.3463238. \textit{arXiv:2102.10073}.\par
+\hangindent=14.34pt\hangafter=1 [6] Yu. A. Malkov, D. A. Yashunin. Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs. \textit{IEEE TPAMI}, 42(4):824--836, 2020. doi:10.1109/TPAMI.2018.2889473. \textit{arXiv:1603.09320}.\par
+\hangindent=14.34pt\hangafter=1 [7] H. Jégou, M. Douze, C. Schmid. Product Quantization for Nearest Neighbor Search. \textit{IEEE TPAMI}, 33(1):117--128, 2011. doi:10.1109/TPAMI.2010.57.\par
+\hangindent=14.34pt\hangafter=1 [8] J. Johnson, M. Douze, H. Jégou. Billion-scale similarity search with GPUs. \textit{IEEE Trans. Big Data}, 7(3):535--547, 2021. doi:10.1109/TBDATA.2019.2921572. \textit{arXiv:1702.08734}.\par
+\hangindent=14.34pt\hangafter=1 [9] S. MacAvaney, C. Macdonald, I. Ounis. Streamlining Evaluation with ir-measures. \textit{ECIR 2022, LNCS 13186}, 2022. doi:10.1007/978-3-030-99739-7\_38. \textit{arXiv:2111.13466}.\par
+}
+
+\end{document}

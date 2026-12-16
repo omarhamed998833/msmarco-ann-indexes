@@ -10,6 +10,17 @@ approximate index is matched to the same ANN-recall operating point on a held-ou
 number in it must come from a real `bash run_all.sh` run, and its placeholders are marked `[TODO]`.
 No result in this repository is hand-written.
 
+## Deliverables
+
+| File | What it is | Status |
+|---|---|---|
+| `docs/IR-Proposal-Topic12-Final.pdf` | Course project proposal, Topic 12, 2 pages, 16 December 2026: research question, hypotheses, data and splits, and the work split across the six members | Final, with the corrected names and their original roles |
+| `docs/IR-Proposal-Topic12-Final.tex` | LaTeX source of that proposal, so later fixes are made here and the PDF rebuilt from it | Final, same version as the PDF above |
+| `docs/IR-Topic12-ANN-Indexes-Presentation-v1.pptx` | Editable slide deck, 15 slides: research question, prior work, method, experimental setup, evaluation plan | Incomplete: slides 10 to 13 are marked `PLACEHOLDER · NO RESULTS YET` until a real `bash run_all.sh` fills `work/results/` |
+| `docs/IR-Topic12-ANN-Indexes-Presentation-v1.pdf` | The same deck exported to PDF, for quick viewing | Same as the `.pptx`: results slides still placeholders |
+
+`paper_main.tex` is not a deliverable yet: it is the skeleton the results get written into, and every number in it is still a `[TODO]`.
+
 ## Repository layout
 
 | Path | What it is |
