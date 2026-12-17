@@ -7,8 +7,8 @@ ANN recall, effectiveness (MRR@10, nDCG@10, Recall@100), latency, index size and
 approximate index is matched to the same ANN-recall operating point on a held-out tune split?
 
 **Status.** Complete. The code runs end to end, the nine files the run produced are committed in
-`results/`, and the paper, the slides and the proposal are final. Every number in the paper comes from
-those files; none is hand-written.
+`results/`, and the paper, the slides and the proposal are final. Every result number in the paper comes
+from those files; none is hand-written.
 
 ## Deliverables
 
@@ -39,12 +39,14 @@ those files; none is hand-written.
 | `src/error_analysis.py` | error breakdown by query type and length, worst-query examples |
 | `src/smoke_test.py` | runs the whole ANN→evaluate→significance→error chain on synthetic vectors |
 | `paper_main.tex`, `refs.bib` | the paper and its bibliography, built from `results/` |
+| `acl.sty`, `acl_natbib.bst` | the ACL style files, vendored from [acl-org/acl-style-files](https://github.com/acl-org/acl-style-files) so the paper builds without a TeX Live `acl` package |
+| `work/` | written by a run, git-ignored: `work/data`, `work/emb`, `work/runs`, `work/tmp`, `work/bm25_corpus`, `work/bm25_index`, `work/results` |
 | `results/` | the nine result files of the run behind the paper, committed exactly as the run wrote them |
 
 ## Requirements
 
 - Python 3.10+ and `pip install -r requirements.txt` (pins numpy 2.5.3, scipy 1.18.1, faiss-cpu 1.16.1,
-  ir_measures 0.4.3, ir_datasets 0.6.3, ranx 0.3.21, PyYAML 6.0.3; `sentence-transformers`, `torch` and
+  ir_measures 0.4.3, ir_datasets 0.6.3, PyYAML 6.0.3; `pandas`, `sentence-transformers`, `torch` and
   `pyserini` are unpinned).
 - **Java 21 is required by Pyserini for BM25.** It is not installed by default on Colab; install it before
   running anything:
@@ -67,8 +69,8 @@ pip install -r requirements.txt
 bash run_all.sh                       # or: bash run_all.sh configs/default.yaml
 ```
 
-Everything is written under `work/` (`work/data`, `work/emb`, `work/runs`, `work/bm25_index`,
-`work/results`). Seeds are fixed in `configs/default.yaml` (`seed: 13`).
+Everything is written under `work/` (`work/data`, `work/emb`, `work/runs`, `work/tmp`, `work/bm25_corpus`,
+`work/bm25_index`, `work/results`). Seeds are fixed in `configs/default.yaml` (`seed: 13`).
 
 `work/results/` after a full run:
 

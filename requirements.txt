@@ -4,7 +4,6 @@ pandas
 faiss-cpu==1.16.1
 ir_measures==0.4.3
 ir_datasets==0.6.3
-ranx==0.3.21
 PyYAML==6.0.3
 sentence-transformers
 torch

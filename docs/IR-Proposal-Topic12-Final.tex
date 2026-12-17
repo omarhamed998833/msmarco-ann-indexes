@@ -5,6 +5,7 @@
 \usepackage{courier}
 \usepackage[left=17mm,right=17mm,top=14.0mm,bottom=12mm,footskip=28pt]{geometry}
 \usepackage{tabularx}
+\usepackage{url}
 \pdfinfo{
   /Title (Recall-Latency Trade-offs of HNSW, IVF and Flat Search for Dense Passage Retrieval on MS MARCO)
   /Author (Omar Mohamed Abdelwahed Hamed; Mustafa Mohammed Abdelaziz Twala; Menna Mostafa Ali Abdelhamid Khalil; Nada Mahmoud Abdelhamid Hamed; Salma Maged Emam Galal Abdelmageed; Salma Salah Fouad Abdelkader Elkholy)
@@ -70,16 +71,16 @@ Dense retrieval compares each query embedding with every passage embedding, so e
 
 {\itshape On MS MARCO passage retrieval, how do HNSW, IVF and exact (flat) search trade off recall, effectiveness (MRR@10, nDCG@10), latency, index size and build time?\par}
 
-Each configuration becomes an operating point: for a target ANN recall@10 of 0.90, 0.95 or 0.99 against the exact flat ranking on tune, we keep the configuration of that family with the lowest mean latency that reaches it. The six points are evaluated on test, DL19 and DL20 and tested against flat query by query, which also answers whether recall lost to the index becomes a measurable effectiveness loss.
+Each configuration becomes an operating point: for a target ANN recall@10 of 0.90, 0.95 or 0.99 against the exact flat ranking on tune, we keep the configuration of that family with the lowest mean latency that reaches it. The five points are evaluated on test, DL19 and DL20 and tested against flat query by query, which also answers whether recall lost to the index becomes a measurable effectiveness loss.
 
 % ============================ 2 ==========================================
 \sect{2. Hypotheses}
 
-\textbf{H1 (a 0.95 recall target is close to free in effectiveness).} At the point matched at ANN recall@10 $=$ 0.95, HNSW and IVF keep flat's MRR@10 and nDCG@10 on test, DL19 and DL20 within about one point, and most per-query differences are not significant. A corollary we test rather than assume: whether the dense systems there still beat tuned BM25 on DL19 and DL20.
+\textbf{H1 (matched target, different currencies).} At the same \texttt{tune}-split ANN recall@10 target, HNSW answers queries faster than IVF, while IVF builds faster and stores the smaller index.
 
-\textbf{H2 (at equal recall the families trade latency against footprint).} HNSW answers queries faster than IVF at every recall target on CPU: a graph search touches a few hundred vectors, IVF at a large nprobe touches many full vectors. IVF builds faster and stores the smaller index, since it keeps vectors plus coarse centroids while HNSW also keeps a link structure per vector.
+\textbf{H2 (the target matches, the recall does not).} Two configurations chosen at the same recall target land at the same achieved recall, so a latency ratio between them compares like with like.
 
-\textbf{H3 (the loss lands in early precision, and on short queries).} For the same index, Recall@100 falls less than MRR@10 and nDCG@10, because a perturbed neighbour order usually still leaves a relevant passage in the top 100. The largest per-query losses fall on short queries, where the embedding carries little context.
+\textbf{H3 (where the loss lands).} Effectiveness falls by less than the ANN recall given up, and the per-query losses land on short queries and on a few query types that the 43- and 54-query TREC sets are too small to resolve.
 
 % ============================ 3 ==========================================
 \sect{3. Dataset and splits}
@@ -101,7 +102,7 @@ The 6,980 judged dev/small queries are shuffled with seed 13 into a tune split o
 
 Both families keep full float32 vectors with no product quantisation, so the difference between them is the index structure and the memory gap is exactly the graph or centroid overhead.
 
-Five index builds (one flat, two HNSW, two IVF) give 31 search configurations, which reduce to the six operating points matched on tune.
+Five index builds (one flat, two HNSW, two IVF) give 31 search configurations, which reduce to the five operating points matched on tune.
 
 % ============================ 5 ==========================================
 \sect{5. Metrics}
@@ -147,7 +148,7 @@ Salma Salah Fouad Abdelkader Elkholy & Error analysis and writing: query-type an
 \end{tabularx}\par}
 \vspace{\gTabB}
 
-\textbf{Administrative note.} Topic \#12 was chosen on 16 December 2026 and submitted on 17 December 2026. The seven steps run in order by one script (\texttt{run\_all.sh}) with the seed fixed at 13, so every table comes from the released code.
+\textbf{Administrative note.} Topic \#12 was chosen on 16 December 2026 and submitted on 17 December 2026. The seven steps run in order by one script (\texttt{run\_all.sh}) with the seed fixed at 13, so every table comes from the released code. The code and the nine result files are at \url{https://github.com/omarhamed998833/msmarco-ann-indexes}.
 
 % ============================ references =================================
 \sect{References}
