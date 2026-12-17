@@ -6,20 +6,23 @@ Course project, Topic 12 (approximate nearest-neighbour indexes), Information Re
 ANN recall, effectiveness (MRR@10, nDCG@10, Recall@100), latency, index size and build time, when every
 approximate index is matched to the same ANN-recall operating point on a held-out tune split?
 
-**Status.** The code is complete and runnable end to end. `paper_main.tex` is the paper skeleton: every
-number in it must come from a real `bash run_all.sh` run, and its placeholders are marked `[TODO]`.
-No result in this repository is hand-written.
+**Status.** Complete. The code runs end to end, the nine files the run produced are committed in
+`results/`, and the paper, the slides and the proposal are final. Every number in the paper comes from
+those files; none is hand-written.
 
 ## Deliverables
 
 | File | What it is | Status |
 |---|---|---|
-| `docs/IR-Proposal-Topic12-Final.pdf` | Course project proposal, Topic 12, 2 pages, 16 December 2026: research question, hypotheses, data and splits, and the work split across the six members | Final, with the corrected names and their original roles |
+| `docs/IR-Topic12-Paper.pdf` | The paper, Topic 12, 4 pages: HNSW, IVF and Flat on a 1M-passage MS MARCO subset, compared at matched ANN-recall operating points with paired tests on MS MARCO test and TREC DL 2019/2020, plus an error analysis | Final |
+| `docs/IR-Topic12-Paper.tex` | LaTeX source of the paper, so later fixes are made here and the PDF rebuilt from it | Final, same version as the PDF above |
+| `docs/refs.bib` | The nine references the paper cites | Final |
+| `docs/IR-Topic12-ANN-Indexes-Presentation.pptx` | Editable slide deck, 15 slides: research question, prior work, method, setup, and the results slides filled from `results/` | Final |
+| `docs/IR-Topic12-ANN-Indexes-Presentation.pdf` | The same deck exported to PDF, for quick viewing | Final, same version as the `.pptx` |
+| `docs/IR-Proposal-Topic12-Final.pdf` | Course project proposal, Topic 12, 2 pages, 16 December 2026: research question, hypotheses, data and splits, and the work split across the six members | Final, with the work split that matches the paper |
 | `docs/IR-Proposal-Topic12-Final.tex` | LaTeX source of that proposal, so later fixes are made here and the PDF rebuilt from it | Final, same version as the PDF above |
-| `docs/IR-Topic12-ANN-Indexes-Presentation-v1.pptx` | Editable slide deck, 15 slides: research question, prior work, method, experimental setup, evaluation plan | Incomplete: slides 10 to 13 are marked `PLACEHOLDER · NO RESULTS YET` until a real `bash run_all.sh` fills `work/results/` |
-| `docs/IR-Topic12-ANN-Indexes-Presentation-v1.pdf` | The same deck exported to PDF, for quick viewing | Same as the `.pptx`: results slides still placeholders |
-
-`paper_main.tex` is not a deliverable yet: it is the skeleton the results get written into, and every number in it is still a `[TODO]`.
+| `results/` | The nine files the run produced: main table, effectiveness grid, efficiency, ANN recall, matched operating points, significance, error breakdown, error examples, tuned BM25 parameters | The evidence behind every number in the paper |
+| `paper_main.tex`, `refs.bib` | The paper source and its bibliography at the repository root, so the paper builds from a plain checkout | Final |
 
 ## Repository layout
 
@@ -35,7 +38,8 @@ No result in this repository is hand-written.
 | `src/significance.py` | paired t-test and randomisation test against flat |
 | `src/error_analysis.py` | error breakdown by query type and length, worst-query examples |
 | `src/smoke_test.py` | runs the whole ANN→evaluate→significance→error chain on synthetic vectors |
-| `paper_main.tex` | paper skeleton to be filled from `work/results/` |
+| `paper_main.tex`, `refs.bib` | the paper and its bibliography, built from `results/` |
+| `results/` | the nine result files of the run behind the paper, committed exactly as the run wrote them |
 
 ## Requirements
 
@@ -80,6 +84,8 @@ Everything is written under `work/` (`work/data`, `work/emb`, `work/runs`, `work
 | `error_by_type.csv` | per query-type and query-length breakdown for one ANN system |
 | `error_examples.md` | the queries where that system loses the most against flat, with passages |
 
+The nine files from the run behind the paper are committed unchanged in `results/` at the repository root.
+
 ## Check the code without downloading anything
 
 ```bash
@@ -118,5 +124,7 @@ DL19/DL20 use `rel=2` as relevant for MRR and Recall. See `measures` in `configs
 
 ## What is not committed
 
-`work/`, `data/`, `emb/`, `runs/`, `*.npy`, `*.faiss` and model caches are git-ignored. Nothing in this
-repository contains downloaded data, embeddings or results; `bash run_all.sh` regenerates all of them.
+`work/`, `data/`, `emb/`, `runs/`, `*.npy`, `*.faiss` and model caches are git-ignored: the repository
+holds no downloaded data, no embeddings and no indexes. The one exception is `results/`, the nine small
+text files the run produced and every number in the paper is taken from. `bash run_all.sh` regenerates all
+of them.
