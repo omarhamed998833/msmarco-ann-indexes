@@ -1,0 +1,1 @@
+k1=0.6 b=0.75 tuned_on=tune RR(rel=1)@10=0.4514

@@ -1,0 +1,6 @@
+target_recall@10,family,run,lat_mean_ms,index_mb,build_s,ann_recall@10_tune
+0.9,hnsw,hnsw_M16_efc200_ef32,0.623,3216.3,1678.63,0.9003000000000001
+0.9,ivf,ivf_nl4096_np128,14.109,3092.6,220.09,0.921
+0.95,hnsw,hnsw_M32_efc200_ef64,1.484,3344.1,2277.54,0.9679
+0.95,ivf,ivf_nl4096_np256,25.855,3092.6,220.09,0.9522
+0.99,hnsw,hnsw_M32_efc200_ef512,5.586,3344.1,2277.54,0.9931

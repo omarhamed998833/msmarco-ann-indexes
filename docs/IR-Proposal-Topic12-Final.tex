@@ -137,12 +137,12 @@ Every comparison is paired at query level against flat on the same split. For ea
 \hline
 Member & Responsibility \\
 \hline
-Omar Mohamed Abdelwahed Hamed & Data and splits: load dev/small and DL19/DL20, cut the seeded tune/test split, build the 1M-passage subset retaining every judged passage (\texttt{prepare\_data.py}). \\
-Mustafa Mohammed Abdelaziz Twala & ANN indexes: build the flat, HNSW and IVF indexes, sweep the search parameters, record ANN recall, index size, build time, latency and QPS (\texttt{run\_ann.py}). \\
-Menna Mostafa Ali Abdelhamid Khalil & Encoding: encode the subset and every query with TAS-B on a GPU, with length-sorted batching, and store the float32 arrays (\texttt{encode.py}). \\
-Nada Mahmoud Abdelhamid Hamed & BM25 baseline: build the Lucene index over the subset, run the 20-point $k_1 \times b$ grid on tune, freeze the winner, produce the runs for every split (\texttt{bm25.py}). \\
-Salma Maged Emam Galal Abdelmageed & Evaluation and significance: metrics for every run, tune-matched operating points, the main table, paired tests against flat (\texttt{evaluate.py}, \texttt{significance.py}). \\
-Salma Salah Fouad Abdelkader Elkholy & Error analysis and writing: query-type and query-length breakdowns, the largest losses with their passages, then the paper, slides and repository (\texttt{error\_analysis.py}). \\
+Omar Mohamed Abdelwahed Hamed & BM25 baseline: build the Lucene index over the subset, tune the 20-point $k_1 \times b$ grid on tune, produce the runs for every split (\texttt{bm25.py}). \\
+Mustafa Mohammed Abdelaziz Twala & Data and encoding: seeded tune/test split, the 1M-passage subset, TAS-B encoding on GPU, pipeline integration and paper assembly (\texttt{prepare\_data.py}, \texttt{encode.py}). \\
+Menna Mostafa Ali Abdelhamid Khalil & HNSW sweeps: build HNSW at $M \in \{16,32\}$ and sweep \texttt{efSearch}, recording ANN recall, latency, QPS, build time and index size (\texttt{run\_ann.py}). \\
+Nada Mahmoud Abdelhamid Hamed & Flat and IVF sweeps: the exact flat baseline and IVF at \texttt{nlist} $\in \{1024,4096\}$ across \texttt{nprobe}, with the same measurements (\texttt{run\_ann.py}). \\
+Salma Maged Emam Galal Abdelmageed & Evaluation and significance: metrics, tune-matched operating points, the main table, paired $t$-tests and randomisation tests (\texttt{evaluate.py}, \texttt{significance.py}). \\
+Salma Salah Fouad Abdelkader Elkholy & Error analysis and writing: query-type and query-length breakdowns, the largest losses with their passages, and the paper and slides (\texttt{error\_analysis.py}). \\
 \hline
 \end{tabularx}\par}
 \vspace{\gTabB}
